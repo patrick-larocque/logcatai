@@ -1,11 +1,13 @@
 package com.patrick.logcatai
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.metrics.performance.JankStats
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
@@ -16,8 +18,18 @@ import com.patrick.logcatai.ui.theme.LogcatAiTheme
 import com.patrick.logcatai.ui.viewmodel.PermissionViewModel
 
 class MainActivity : ComponentActivity() {
+    private lateinit var jankStats: JankStats
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        jankStats = JankStats.createAndTrack(window) { frameData ->
+            if (frameData.isJank) {
+                Log.w("JankStats", "Jank detected: ${frameData.frameDurationUiNanos / 1_000_000}ms. " +
+                        "States: ${frameData.states}")
+            }
+        }
+
         enableEdgeToEdge()
         setContent {
             LogcatAiTheme {
@@ -45,5 +57,15 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        jankStats.isTrackingEnabled = true
+    }
+
+    override fun onPause() {
+        super.onPause()
+        jankStats.isTrackingEnabled = false
     }
 }

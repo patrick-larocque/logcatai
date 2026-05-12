@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.metrics.performance.PerformanceMetricsState
 import com.patrick.logcatai.data.model.LogEntry
 import com.patrick.logcatai.data.model.LogPriority
 import com.patrick.logcatai.ui.viewmodel.LogStreamViewModel
@@ -51,7 +53,21 @@ fun LogStreamScreen(
     val scrollState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val view = LocalView.current
     var showFilterSheet by remember { mutableStateOf(false) }
+
+    // JankStats Context
+    val metricsStateHolder = remember(view) {
+        PerformanceMetricsState.getHolderForHierarchy(view)
+    }
+
+    LaunchedEffect(scrollState.isScrollInProgress) {
+        if (scrollState.isScrollInProgress) {
+            metricsStateHolder.state?.putState("LogList", "Scrolling")
+        } else {
+            metricsStateHolder.state?.removeState("LogList")
+        }
+    }
     
     val navigator = rememberListDetailPaneScaffoldNavigator<LogEntry>()
 
