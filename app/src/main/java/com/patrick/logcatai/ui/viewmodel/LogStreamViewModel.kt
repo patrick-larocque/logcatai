@@ -14,7 +14,6 @@ data class LogStreamUiState(
     val filterTag: String = "",
     val filterPackage: String = "",
     val filterSearch: String = "",
-    val isStreaming: Boolean = true,
     val isRegexSearch: Boolean = false,
     val isCompactView: Boolean = false,
     val isRecording: Boolean = false,
@@ -43,24 +42,19 @@ class LogStreamViewModel(private val repository: LogcatRepository = LogcatReposi
             val search = state.filterSearch
             val isRegex = state.isRegexSearch
 
+            val searchRegex = if (search.isNotEmpty()) {
+                try {
+                    if (isRegex) Regex(search, RegexOption.IGNORE_CASE)
+                    else Regex(Regex.escape(search), RegexOption.IGNORE_CASE)
+                } catch (_: Exception) { null }
+            } else null
+
             logs.filter { log ->
-                val matchesPriority = log.priority.ordinal >= priority.ordinal
+                val matchesPriority = log.priority.severity >= priority.severity
                 val matchesTag = tag.isEmpty() || log.tag.contains(tag, ignoreCase = true)
                 val matchesPackage = packageName.isEmpty() || log.packageName.contains(packageName, ignoreCase = true)
-                
-                val matchesSearch = if (search.isEmpty()) {
-                    true
-                } else if (isRegex) {
-                    try {
-                        val regex = Regex(search, RegexOption.IGNORE_CASE)
-                        log.message.contains(regex) || log.tag.contains(regex)
-                    } catch (_: Exception) {
-                        // If regex is invalid, fallback to contains or just return false
-                        log.message.contains(search, ignoreCase = true) || log.tag.contains(search, ignoreCase = true)
-                    }
-                } else {
-                    log.message.contains(search, ignoreCase = true) || log.tag.contains(search, ignoreCase = true)
-                }
+                val matchesSearch = searchRegex == null ||
+                    log.message.contains(searchRegex) || log.tag.contains(searchRegex)
 
                 matchesPriority && matchesTag && matchesPackage && matchesSearch
             }
@@ -127,6 +121,7 @@ class LogStreamViewModel(private val repository: LogcatRepository = LogcatReposi
 
     fun clearLogs() {
         allLogs.value = emptyList()
+        recordedLogs.clear()
         _uiState.update { it.copy(selectedLog = null) }
         repository.clearLogs()
     }
