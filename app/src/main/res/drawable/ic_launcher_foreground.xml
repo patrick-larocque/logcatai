@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Terminal Window -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M29,46h38c2,0 4,2 4,4v20c0,2 -2,4 -4,4h-38c-2,0 -4,-2 -4,-4v-20c0,-2 2,-4 4,-4z" />
+    <!-- Prompt Chevron -->
+    <path
+        android:fillColor="#00CECB"
+        android:pathData="M35,54l4,4l-4,4" />
+    <!-- Cursor -->
+    <path
+        android:fillColor="#00CECB"
+        android:pathData="M43,62h8" />
+    <!-- AI Sparkle -->
+    <path
+        android:fillColor="#00CECB"
+        android:pathData="M71,40l2,-6l2,6l6,2l-6,2l-2,6l-2,-6l-6,-2z" />
+</vector>
