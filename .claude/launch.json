@@ -3,31 +3,27 @@
   "configurations": [
     {
       "name": "Build debug APK",
-      "runtimeExecutable": "./gradlew",
-      "runtimeArgs": ["assembleDebug", "--no-daemon"],
-      "port": 3001,
-      "autoPort": true
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/gradle-server.js", "--task", "assembleDebug", "--port", "3001", "--no-daemon"],
+      "port": 3001
     },
     {
       "name": "Install & run on device",
-      "runtimeExecutable": "./gradlew",
-      "runtimeArgs": ["installDebug", "--no-daemon"],
-      "port": 3002,
-      "autoPort": true
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/gradle-server.js", "--task", "installDebug", "--port", "3002", "--no-daemon"],
+      "port": 3002
     },
     {
       "name": "Unit tests",
-      "runtimeExecutable": "./gradlew",
-      "runtimeArgs": ["test", "--no-daemon"],
-      "port": 3003,
-      "autoPort": true
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/gradle-server.js", "--task", "test", "--port", "3003", "--no-daemon"],
+      "port": 3003
     },
     {
       "name": "Lint",
-      "runtimeExecutable": "./gradlew",
-      "runtimeArgs": ["lint", "--no-daemon"],
-      "port": 3004,
-      "autoPort": true
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/gradle-server.js", "--task", "lint", "--port", "3004", "--no-daemon"],
+      "port": 3004
     }
   ]
 }
