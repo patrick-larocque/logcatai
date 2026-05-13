@@ -234,9 +234,12 @@ const server = http.createServer((req, res) => {
     req.socket.setTimeout(0); // disable idle timeout for this long-lived connection
     res.write(':\n\n');       // initial comment flushes headers immediately
 
-    // Replay full history so late-joiners see what already ran
+    // Replay full history so late-joiners see what already ran.
+    // Snapshot status before the loop so the client sees a consistent view
+    // even if the build finishes mid-replay and broadcasts a done event.
+    const snapshotStatus = statusJson();
     for (const line of state.lines) res.write(`data: ${line}\n\n`);
-    res.write(`event: status\ndata: ${statusJson()}\n\n`);
+    res.write(`event: status\ndata: ${snapshotStatus}\n\n`);
 
     state.clients.add(res);
     const remove = () => state.clients.delete(res);
@@ -276,6 +279,7 @@ server.listen(port, () => {
 // ── Graceful shutdown ─────────────────────────────────────────────────────────
 function cleanup() {
   if (activeChild) activeChild.kill();
+  state.clients.forEach(res => res.end());
   server.close(() => process.exit(0));
 }
 process.on('SIGTERM', cleanup);

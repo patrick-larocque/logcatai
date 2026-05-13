@@ -1,6 +1,10 @@
 package com.patrick.logcatai.data.model
 
-enum class LogPriority(val char: Char, val label: String, val severity: Int) {
+enum class LogPriority(
+    val char: Char,
+    val label: String,
+    val severity: Int,
+) {
     VERBOSE('V', "Verbose", 2),
     DEBUG('D', "Debug", 3),
     INFO('I', "Info", 4),
@@ -8,12 +12,11 @@ enum class LogPriority(val char: Char, val label: String, val severity: Int) {
     ERROR('E', "Error", 6),
     FATAL('F', "Fatal", 7),
     SILENT('S', "Silent", -1),
-    UNKNOWN('U', "Unknown", -1);
+    UNKNOWN('U', "Unknown", Int.MAX_VALUE),
+    ;
 
     companion object {
-        fun fromChar(c: Char): LogPriority {
-            return entries.find { it.char == c } ?: UNKNOWN
-        }
+        fun fromChar(c: Char): LogPriority = entries.find { it.char == c } ?: UNKNOWN
     }
 }
 
