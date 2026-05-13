@@ -40,7 +40,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_HOOKS_DIR:-$HOME/.claude/hooks}/post-edit-ktlint.js",
+            "command": "command -v node > /dev/null 2>&1 && node ${CLAUDE_HOOKS_DIR:-$HOME/.claude/hooks}/post-edit-ktlint.js || true",
             "statusMessage": "Running ktlint...",
             "asyncRewake": true,
             "rewakeMessage": "ktlint found style violations it could not auto-fix. Please address:",
@@ -60,7 +60,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.command // \"\"' | { IFS= read -r cmd; if echo \"$cmd\" | grep -qE '^(git (status|log|diff|show|branch|rev-parse)|adb (devices|shell pm|logcat|install)|ls( |$)|find \\\\.|./gradlew (test|compileDebugKotlin|assembleDebug|lint|check)|grep |cat |head |tail )'; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"permissionDecision\":\"allow\",\"permissionDecisionReason\":\"Safe read-only command\"}}'; fi; } 2>/dev/null || true"
+            "command": "jq -r '.tool_input.command // \"\"' | { IFS= read -r cmd; if echo \"$cmd\" | grep -qE '^(git (status|log|diff|show|branch|rev-parse)|adb (devices|shell pm|logcat|install)|ls( |$)|find \\\\.|./gradlew (test|compileDebugKotlin|assembleDebug|lint|check))' && ! echo \"$cmd\" | grep -qE '[>|;&`]'; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"permissionDecision\":\"allow\",\"permissionDecisionReason\":\"Safe read-only command\"}}'; fi; } 2>/dev/null || true"
           }
         ]
       }

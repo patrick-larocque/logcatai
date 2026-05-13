@@ -20,8 +20,9 @@ data class LogStreamUiState(
     val selectedLog: LogEntry? = null,
 )
 
-class LogStreamViewModel(private val repository: LogcatRepository = LogcatRepository()) : ViewModel() {
-
+class LogStreamViewModel(
+    private val repository: LogcatRepository = LogcatRepository(),
+) : ViewModel() {
     private val _uiState = MutableStateFlow(LogStreamUiState())
     val uiState: StateFlow<LogStreamUiState> = _uiState.asStateFlow()
 
@@ -30,11 +31,11 @@ class LogStreamViewModel(private val repository: LogcatRepository = LogcatReposi
 
     init {
         startStreaming()
-        
+
         // Handle filtering
         combine(
             allLogs,
-            _uiState
+            _uiState,
         ) { logs, state ->
             val priority = state.filterPriority
             val tag = state.filterTag
@@ -42,19 +43,30 @@ class LogStreamViewModel(private val repository: LogcatRepository = LogcatReposi
             val search = state.filterSearch
             val isRegex = state.isRegexSearch
 
-            val searchRegex = if (search.isNotEmpty()) {
-                try {
-                    if (isRegex) Regex(search, RegexOption.IGNORE_CASE)
-                    else Regex(Regex.escape(search), RegexOption.IGNORE_CASE)
-                } catch (_: Exception) { null }
-            } else null
+            val searchRegex =
+                if (search.isNotEmpty()) {
+                    try {
+                        if (isRegex) {
+                            Regex(search, RegexOption.IGNORE_CASE)
+                        } else {
+                            Regex(Regex.escape(search), RegexOption.IGNORE_CASE)
+                        }
+                    } catch (_: Exception) {
+                        // Invalid regex: keep filter active but match nothing so the list
+                        // visibly collapses instead of silently showing all logs.
+                        Regex("(?!)")
+                    }
+                } else {
+                    null
+                }
 
             logs.filter { log ->
                 val matchesPriority = log.priority.severity >= priority.severity
                 val matchesTag = tag.isEmpty() || log.tag.contains(tag, ignoreCase = true)
                 val matchesPackage = packageName.isEmpty() || log.packageName.contains(packageName, ignoreCase = true)
-                val matchesSearch = searchRegex == null ||
-                    log.message.contains(searchRegex) || log.tag.contains(searchRegex)
+                val matchesSearch =
+                    searchRegex == null ||
+                        log.message.contains(searchRegex) || log.tag.contains(searchRegex)
 
                 matchesPriority && matchesTag && matchesPackage && matchesSearch
             }
@@ -65,7 +77,8 @@ class LogStreamViewModel(private val repository: LogcatRepository = LogcatReposi
 
     private fun startStreaming() {
         viewModelScope.launch {
-            repository.streamLogs()
+            repository
+                .streamLogs()
                 .onStart { android.util.Log.d("LogStreamViewModel", "Starting log stream") }
                 .catch { e -> android.util.Log.e("LogStreamViewModel", "Error in log stream", e) }
                 .collect { entry ->
@@ -78,7 +91,7 @@ class LogStreamViewModel(private val repository: LogcatRepository = LogcatReposi
     }
 
     fun toggleRecording() {
-        _uiState.update { 
+        _uiState.update {
             val newIsRecording = !it.isRecording
             if (newIsRecording) {
                 recordedLogs.clear()
@@ -87,13 +100,9 @@ class LogStreamViewModel(private val repository: LogcatRepository = LogcatReposi
         }
     }
 
-    fun getRecordedLogsText(): String {
-        return recordedLogs.joinToString("\n") { it.originalLine }
-    }
+    fun getRecordedLogsText(): String = recordedLogs.joinToString("\n") { it.originalLine }
 
-    fun getAllLogsText(): String {
-        return allLogs.value.joinToString("\n") { it.originalLine }
-    }
+    fun getAllLogsText(): String = allLogs.value.joinToString("\n") { it.originalLine }
 
     fun updatePriorityFilter(priority: LogPriority) {
         _uiState.update { it.copy(filterPriority = priority) }
