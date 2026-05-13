@@ -1,1 +1,69 @@
-{}
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "devs=$(adb devices -l 2>/dev/null | tail -n +2 | grep -v '^$' | head -5); if [ -n \"$devs\" ]; then jq -rn --arg d \"$devs\" '{\"systemMessage\": (\"ADB devices:\\n\" + $d)}'; else echo '{\"systemMessage\":\"No ADB device/emulator connected — logcat will not stream until one is attached.\"}'; fi",
+            "statusMessage": "Checking ADB devices..."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo \"unknown\"); LAST_COMMIT=$(git log -1 --pretty=\"%s\" 2>/dev/null || echo \"no commits\"); TIMESTAMP=$(date \"+%Y-%m-%d %H:%M:%S\"); printf \"\\n---\\n**%s** | branch: \\`%s\\`\\n> %s\\n\" \"$TIMESTAMP\" \"$BRANCH\" \"$LAST_COMMIT\" >> .claude/session-notes.md",
+            "statusMessage": "Saving session notes..."
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cmd=$(jq -r '.tool_input.command'); printf '[%s] %s\\n' \"$(date +%Y-%m-%dT%H:%M:%S)\" \"$cmd\" >> ${CLAUDE_BASH_LOG:-$HOME/.claude/bash-log.txt} 2>/dev/null || true",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ${CLAUDE_HOOKS_DIR:-$HOME/.claude/hooks}/post-edit-ktlint.js",
+            "statusMessage": "Running ktlint...",
+            "asyncRewake": true,
+            "rewakeMessage": "ktlint found style violations it could not auto-fix. Please address:",
+            "rewakeSummary": "ktlint violations — Claude will attempt to fix"
+          },
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path // .tool_response.filePath // \"\"' | { IFS= read -r f; [[ -n \"$f\" ]] && printf '  - edited: %s\\n' \"$f\" >> .claude/session-notes.md; } 2>/dev/null || true",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.command // \"\"' | { IFS= read -r cmd; if echo \"$cmd\" | grep -qE '^(git (status|log|diff|show|branch|rev-parse)|adb (devices|shell pm|logcat|install)|ls( |$)|find \\\\.|./gradlew (test|compileDebugKotlin|assembleDebug|lint|check)|grep |cat |head |tail )'; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"permissionDecision\":\"allow\",\"permissionDecisionReason\":\"Safe read-only command\"}}'; fi; } 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
+  }
+}
