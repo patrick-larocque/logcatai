@@ -1,0 +1,33 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "Build debug APK",
+      "runtimeExecutable": "./gradlew",
+      "runtimeArgs": ["assembleDebug", "--no-daemon"],
+      "port": 3001,
+      "autoPort": true
+    },
+    {
+      "name": "Install & run on device",
+      "runtimeExecutable": "./gradlew",
+      "runtimeArgs": ["installDebug", "--no-daemon"],
+      "port": 3002,
+      "autoPort": true
+    },
+    {
+      "name": "Unit tests",
+      "runtimeExecutable": "./gradlew",
+      "runtimeArgs": ["test", "--no-daemon"],
+      "port": 3003,
+      "autoPort": true
+    },
+    {
+      "name": "Lint",
+      "runtimeExecutable": "./gradlew",
+      "runtimeArgs": ["lint", "--no-daemon"],
+      "port": 3004,
+      "autoPort": true
+    }
+  ]
+}
