@@ -543,7 +543,7 @@ fun buildAnnotatedStringWithHighlight(
             val matches = if (isRegex) {
                 Regex(query, RegexOption.IGNORE_CASE).findAll(text)
             } else {
-                Regex.fromLiteral(query).findAll(text)
+                Regex(Regex.escape(query), RegexOption.IGNORE_CASE).findAll(text)
             }
 
             matches.forEach { match ->

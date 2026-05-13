@@ -1,0 +1,71 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "Build debug APK",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/gradle-server.js", "--task", "assembleDebug", "--port", "3001", "--no-daemon"],
+      "port": 3001
+    },
+    {
+      "name": "Build release APK",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/gradle-server.js", "--task", "assembleRelease", "--port", "3002", "--no-daemon"],
+      "port": 3002
+    },
+    {
+      "name": "Bundle (AAB)",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/gradle-server.js", "--task", "bundle", "--port", "3003", "--no-daemon"],
+      "port": 3003
+    },
+    {
+      "name": "Compile only",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/gradle-server.js", "--task", "compileDebugSources", "--port", "3004", "--no-daemon"],
+      "port": 3004
+    },
+    {
+      "name": "Unit tests",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/gradle-server.js", "--task", "test", "--port", "3005", "--no-daemon"],
+      "port": 3005
+    },
+    {
+      "name": "Instrumented tests (needs device)",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/gradle-server.js", "--task", "connectedDebugAndroidTest", "--port", "3006", "--no-daemon"],
+      "port": 3006
+    },
+    {
+      "name": "Check (lint + tests)",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/gradle-server.js", "--task", "check", "--port", "3007", "--no-daemon"],
+      "port": 3007
+    },
+    {
+      "name": "Lint",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/gradle-server.js", "--task", "lint", "--port", "3008", "--no-daemon"],
+      "port": 3008
+    },
+    {
+      "name": "Lint fix",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/gradle-server.js", "--task", "lintFix", "--port", "3009", "--no-daemon"],
+      "port": 3009
+    },
+    {
+      "name": "Install & run on device",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/gradle-server.js", "--task", "installDebug", "--port", "3010", "--no-daemon"],
+      "port": 3010
+    },
+    {
+      "name": "Clean",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/gradle-server.js", "--task", "clean", "--port", "3011", "--no-daemon"],
+      "port": 3011
+    }
+  ]
+}
